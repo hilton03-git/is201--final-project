@@ -1,0 +1,126 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production Line Simulator | Jared Hilton</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #192a29; background: #ecf2ef; line-height: 1.5; }
+    * { box-sizing: border-box; }
+    body { width: min(62rem, calc(100% - 2rem)); margin: 2rem auto; }
+    a { color: #12604e; }
+    nav, .actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+    h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.05; margin-bottom: 0.75rem; }
+    h2 { margin-top: 0; }
+    .panel { background: white; margin-block: 1.25rem; padding: clamp(1rem, 4vw, 2rem); border-radius: 0.8rem; }
+    .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+    label { display: grid; gap: 0.25rem; font-weight: 650; }
+    input, button { font: inherit; padding: 0.55rem 0.75rem; border: 1px solid #829b93; border-radius: 0.35rem; }
+    input { width: 100%; }
+    button { cursor: pointer; color: white; background: #12604e; }
+    button[type="reset"] { color: #192a29; background: white; }
+    :focus-visible { outline: 3px solid #ad5317; outline-offset: 3px; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    caption { text-align: left; margin-bottom: 0.5rem; }
+    th, td { padding: 0.6rem; text-align: left; border-bottom: 1px solid #cbd9d2; }
+    tbody th { white-space: nowrap; }
+    .note { color: #3c5550; }
+  </style>
+</head>
+<body>
+  <nav aria-label="Main navigation"><a href="scratch.html">Manufacturing scratch page</a><a href="index.html">Portfolio</a></nav>
+  <main>
+    <h1>Production line simulator</h1>
+    <p>Change a station’s cycle time and compare output with the original line. Try speeding up inspection first, then machining.</p>
+    <form class="panel" id="line">
+      <h2>Shift and station settings</h2>
+      <div class="inputs">
+        <label>Machining (seconds per unit)<input name="machining" type="number" min="1" max="3600" step="1" value="65" required></label>
+        <label>Assembly (seconds per unit)<input name="assembly" type="number" min="1" max="3600" step="1" value="50" required></label>
+        <label>Inspection (seconds per unit)<input name="inspection" type="number" min="1" max="3600" step="1" value="42" required></label>
+        <label>Shift length (minutes)<input name="shift" type="number" min="1" max="1440" step="1" value="480" required></label>
+        <label>Line downtime (minutes)<input name="downtime" type="number" min="0" max="480" step="1" value="30" required></label>
+        <label>Final inspection pass rate (%)<input name="yieldRate" type="number" min="0" max="100" step="0.1" value="98" required></label>
+      </div>
+      <div class="actions"><button type="submit">Compare with baseline</button><button type="reset">Reset inputs</button></div>
+    </form>
+    <section class="panel" aria-labelledby="results-title">
+      <h2 id="results-title">Shift results</h2>
+      <p id="summary" role="status"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Shift results comparison">
+        <table>
+          <caption>Baseline versus your settings</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Baseline</th><th scope="col">Your settings</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+      <p class="note">The model assumes steady-state flow, constant cycle times, and a single shared downtime period. It excludes line startup, buffers, and rework. Good units are an estimate rounded down to a whole unit.</p>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector('#line');
+    const results = document.querySelector('#results');
+    const summary = document.querySelector('#summary');
+    const format = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
+    const stations = [['Machining', 'machining'], ['Assembly', 'assembly'], ['Inspection', 'inspection']];
+
+    function calculate() {
+      const fields = form.elements;
+      const cycleTimes = stations.map(([, name]) => fields[name].valueAsNumber);
+      const cycleTime = Math.max(...cycleTimes);
+      const uptime = fields.shift.valueAsNumber - fields.downtime.valueAsNumber;
+      const units = Math.floor(uptime * 60 / cycleTime);
+      return {
+        bottleneck: stations.filter((_, index) => cycleTimes[index] === cycleTime).map(([label]) => label).join(', '),
+        capacity: 3600 / cycleTime,
+        units,
+        goodUnits: Math.floor(units * fields.yieldRate.valueAsNumber / 100),
+      };
+    }
+
+    const baseline = calculate();
+
+    function render() {
+      const scenario = calculate();
+      const change = scenario.goodUnits - baseline.goodUnits;
+      summary.textContent = change === 0
+        ? 'Estimated good output matches the baseline.'
+        : format.format(Math.abs(change)) + (change > 0 ? ' more' : ' fewer') + ' good units per shift than the baseline.';
+
+      results.replaceChildren();
+      for (const [key, label] of [
+        ['bottleneck', 'Bottleneck'],
+        ['capacity', 'Capacity per running hour'],
+        ['units', 'Total units per shift'],
+        ['goodUnits', 'Estimated good units per shift'],
+      ]) {
+        const row = results.insertRow();
+        const header = document.createElement('th');
+        header.scope = 'row';
+        header.textContent = label;
+        row.append(header);
+        for (const value of [baseline[key], scenario[key]]) {
+          row.insertCell().textContent = typeof value === 'number' ? format.format(value) : value;
+        }
+      }
+    }
+
+    function updateDowntimeLimit() {
+      form.elements.downtime.max = form.elements.shift.value;
+    }
+
+    form.elements.shift.addEventListener('input', updateDowntimeLimit);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      render();
+    });
+    form.addEventListener('reset', () => setTimeout(() => {
+      updateDowntimeLimit();
+      render();
+    }, 0));
+
+    render();
+  </script>
+</body>
+</html>

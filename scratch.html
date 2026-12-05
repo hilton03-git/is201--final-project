@@ -1,0 +1,62 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manufacturing Process Improvement | Jared Hilton</title>
+  <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body id="top">
+  <header class="hero">
+    <div class="wrap">
+      <nav aria-label="Main navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="app.html">Production line simulator</a>
+      </nav>
+      <h1>Manufacturing process improvement</h1>
+      <p>Find the operation that limits output, test a change, and measure what happens to the whole line.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel" aria-labelledby="workflow">
+      <div class="workflow">
+        <div>
+          <h2 id="workflow">Start with the bottleneck</h2>
+          <ol>
+            <li>Map the steps and measure a baseline.
+              <ul>
+                <li>Record cycle time and downtime at each station.</li>
+                <li>Track scrap and rework alongside output.</li>
+              </ul>
+            </li>
+            <li>Identify the station with the lowest capacity.</li>
+            <li>Test one change and compare good units per shift.</li>
+          </ol>
+        </div>
+        <figure>
+          <img src="images/metalworking-lathe.jpg" alt="Metalworking lathe with its chuck, bed, and controls visible">
+          <figcaption><a href="https://commons.wikimedia.org/wiki/File:Metalworking_lathe.jpg">Photo by Jakub Rychecký</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></figcaption>
+        </figure>
+      </div>
+      <p><a class="button" href="app.html">Try the production line simulator</a></p>
+    </section>
+
+    <section class="panel" aria-labelledby="changeover">
+      <h2 id="changeover">Reducing changeover time</h2>
+      <p>This video from Universitat Politècnica de València explains how to move preparation outside machine downtime.</p>
+      <iframe class="video" loading="lazy" title="SMED: How to Improve Batch Changeover Times" src="https://www.youtube-nocookie.com/embed/6VBALCyzKaQ" allowfullscreen></iframe>
+      <p><a href="https://www.youtube.com/watch?v=6VBALCyzKaQ">Watch on YouTube</a></p>
+    </section>
+
+    <section class="panel" id="dashboard" aria-labelledby="dashboard-title">
+      <h2 id="dashboard-title">Manufacturing dashboard</h2>
+      <p>Explore production data in this interactive Tableau Public dashboard by Priya Srikakolapu.</p>
+      <iframe class="dashboard" loading="lazy" title="Interactive manufacturing production dashboard" src="https://public.tableau.com/views/Manufacturing_12/ProductionDB?:embed=yes&amp;:showVizHome=no"></iframe>
+      <p><a href="https://public.tableau.com/app/profile/priyasrikakolapu/viz/Manufacturing_12/ProductionDB">Open in Tableau Public</a></p>
+    </section>
+  </main>
+  <footer class="wrap"><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
